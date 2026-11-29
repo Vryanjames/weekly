@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F8;font-family:'Inter',system-ui,sans-serif;color:#14202B}
+button{font-family:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:40px 24px 56px;display:flex;flex-direction:column;gap:28px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#475569}
+h1{margin:6px 0 0;font-family:'Space Grotesk',sans-serif;font-size:44px;line-height:1.05;font-weight:700}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+.tab{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #CBD3DD;background:#fff;color:#14202B;font-size:14px;font-weight:500;cursor:pointer}
+.tab:hover{background:#E8EDF3}
+.tab.on{background:#14202B;color:#fff;border-color:#14202B}
+.tab:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
+.glance{background:#14202B;color:#fff;border-radius:20px;padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+.glance .eyebrow{color:#CBD5E1}
+.glance-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.glance-grid b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px}
+.glance-grid span{font-size:14px;color:#CBD5E1}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;align-items:start}
+#grid.single{grid-template-columns:minmax(0,1fr);max-width:520px}
+.day{background:#fff;border:1px solid #DDE3EA;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.day.today{border:2px solid #14202B;padding:15px;box-shadow:0 8px 24px rgba(20,32,43,.12)}
+.day-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.day h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px}
+.focus{font-size:14px;font-weight:500;color:#334155}
+.badge{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:#14202B;color:#fff;padding:3px 10px;border-radius:999px}
+.items{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px}
+.time{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.title{font-size:15px;font-weight:600}
+.sub{font-size:13px;color:#334155}
+.chip{align-self:flex-start;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+.k-meal{background:#FEF3C7}.k-meal .chip{background:#FDE68A;color:#78350F}
+.k-gym{background:#E0E7FF}.k-gym .chip{background:#C7D2FE;color:#312E81}
+.k-bebe{background:#FFE4E6}.k-bebe .chip{background:#FECDD3;color:#881337}
+.k-cardio{background:#CCFBF1}.k-cardio .chip{background:#99F6E4;color:#134E4A}
+.k-church{background:#EDE9FE}.k-church .chip{background:#DDD6FE;color:#4C1D95}
+.k-sleep{background:#E2E8F0}.k-sleep .chip{background:#CBD5E1;color:#1E293B}
+.k-rest{background:#F1F5F9}.k-rest .chip{background:#E2E8F0;color:#334155}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="eyebrow">My routine</span>
+      <h1>Weekly Planner</h1>
+    </div>
+    <nav id="tabs" aria-label="Choose a day"></nav>
+  </header>
+
+  <section class="glance" aria-label="Daily rhythm">
+    <span class="eyebrow">Every day at a glance</span>
+    <div class="glance-grid">
+      <div><b>7:00 am</b><span>Breakfast</span></div>
+      <div><b>8 am – 1 pm</b><span>Bebe time</span></div>
+      <div><b>12:00 pm</b><span>Lunch</span></div>
+      <div><b>5:00 pm</b><span>Gym (Mon – Fri)</span></div>
+      <div><b>8:00 pm</b><span>Dinner</span></div>
+      <div><b>10 – 11 pm</b><span>Bed time</span></div>
+    </div>
+  </section>
+
+  <main id="grid"></main>
+</div>
+
+<script>
+const M = (time, title, sub, kind) => ({ time, title, sub, kind });
+const labels = { meal:'Meal', gym:'Workout', bebe:'Bebe time', cardio:'Cardio', church:'Church', sleep:'Sleep', rest:'Rest' };
+
+const bf = M('7:00 am', 'Breakfast', '', 'meal');
+const bebe = M('8:00 am', 'Bebe time', 'Until 1:00 pm · Habang Buhay', 'bebe');
+const lunch = M('12:00 pm', 'Lunch', '', 'meal');
+const dinner = M('8:00 pm', 'Dinner', '', 'meal');
+const bed = M('10:00 – 11:00 pm', 'Bed time', 'Lights out', 'sleep');
+const gym = (focus) => M('5:00 pm', 'Gym', focus, 'gym');
+const rest5 = M('5:00 pm', 'Rest', 'Recovery day', 'rest');
+
+const days = [
+  { name:'Monday',    short:'Mon', focus:'Back + Biceps + Forearms', items:[bf,bebe,lunch,gym('Back + Biceps + Forearms'),dinner,bed] },
+  { name:'Tuesday',   short:'Tue', focus:'Chest + Triceps',          items:[bf,bebe,lunch,gym('Chest + Triceps'),dinner,bed] },
+  { name:'Wednesday', short:'Wed', focus:'Legs + Abs',               items:[bf,bebe,lunch,gym('Legs + Abs'),dinner,bed] },
+  { name:'Thursday',  short:'Thu', focus:'Back + Biceps + Forearms', items:[bf,bebe,lunch,gym('Back + Biceps + Forearms'),dinner,bed] },
+  { name:'Friday',    short:'Fri', focus:'Chest + Triceps',          items:[bf,bebe,lunch,gym('Chest + Triceps'),dinner,bed] },
+  { name:'Saturday',  short:'Sat', focus:'Rest + Cardio',            items:[M('4:30 am','Jogging','Cardio','cardio'),bf,bebe,lunch,rest5,dinner,bed] },
+  { name:'Sunday',    short:'Sun', focus:'Church day',               items:[bf,bebe,M('9:00 am','Church','Sunday service','church'),lunch,rest5,dinner,bed] }
+];
+
+const todayIdx = (new Date().getDay() + 6) % 7; // Mon = 0
+let sel = 'all';
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function render() {
+  const tabs = document.getElementById('tabs');
+  tabs.replaceChildren();
+  [{ key:'all', label:'Week' }, ...days.map((d, i) => ({ key:i, label:d.short }))].forEach((t) => {
+    const b = el('button', 'tab' + (t.key === sel ? ' on' : ''), t.label);
+    b.type = 'button';
+    b.onclick = () => { sel = t.key; render(); };
+    tabs.appendChild(b);
+  });
+
+  const grid = document.getElementById('grid');
+  grid.className = sel === 'all' ? '' : 'single';
+  grid.replaceChildren();
+  const visible = sel === 'all' ? days.map((d, i) => [d, i]) : [[days[sel], sel]];
+
+  visible.forEach(([d, i]) => {
+    const card = el('article', 'day' + (i === todayIdx ? ' today' : ''));
+    const head = el('div');
+    const top = el('div', 'day-head');
+    top.appendChild(el('h2', '', d.name));
+    if (i === todayIdx) top.appendChild(el('span', 'badge', 'Today'));
+    head.appendChild(top);
+    head.appendChild(el('span', 'focus', d.focus));
+    card.appendChild(head);
+
+    const list = el('div', 'items');
+    d.items.forEach((it) => {
+      const row = el('div', 'row k-' + it.kind);
+      row.appendChild(el('span', 'time', it.time));
+      row.appendChild(el('span', 'title', it.title));
+      if (it.sub) row.appendChild(el('span', 'sub', it.sub));
+      row.appendChild(el('span', 'chip', labels[it.kind]));
+      list.appendChild(row);
+    });
+    card.appendChild(list);
+    grid.appendChild(card);
+  });
+}
+render();
+</script>
+</body>
+</html>
